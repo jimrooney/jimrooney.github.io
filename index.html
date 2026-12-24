@@ -586,16 +586,24 @@
         try {
           setSaveMatrixVisible(true)
           setStatus("Saving dashboard...")
+          const json = serializeDashboardState()
           await callEditorApi({
             action: "set_links_json",
             token: editorState.token,
             sheet: editorState.jsonSheetName,
             row: 1,
             col: 1,
-            json: serializeDashboardState()
+            json
           })
+          // Google's reply can't be read from this page (no-cors), so a wrong key would look like a save.
+          // Read the sheet back and only call it saved when it holds what was sent.
+          const confirmed = await confirmSaved(json)
+          if (confirmed === false) {
+            setStatus("Not saved yet: the sheet still shows the old dashboard. Check the key in Configure Save API, then exit Edit Mode to try again.")
+            return false
+          }
           editorState.dirty = false
-          setStatus("Dashboard saved.")
+          setStatus(confirmed ? "Dashboard saved." : "Sent, but couldn't confirm the save (no connection to the sheet).")
           reloadLinksFromSheet()
           return true
         } catch (error) {
@@ -605,6 +613,21 @@
           editorState.flushing = false
           setSaveMatrixVisible(false)
         }
+      }
+
+      // true: the sheet holds json; false: it holds something else; null: the sheet couldn't be read.
+      const confirmSaved = async (json) => {
+        const want = JSON.stringify(JSON.parse(json))
+        let readable = false
+        for (let attempt = 0; attempt < 4; attempt++) {
+          if (attempt) await new Promise((r) => setTimeout(r, root.confirmDelayMs ?? 1500))
+          try {
+            const doc = await myDataLoader.fetchJsonDoc()
+            readable = true
+            if (doc && JSON.stringify(doc) === want) return true
+          } catch (_) {}
+        }
+        return readable ? false : null
       }
 
       const discardPendingChanges = () => {
