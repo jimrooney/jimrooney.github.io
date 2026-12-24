@@ -7,6 +7,9 @@
 > same address), and enter the new key with "Configure Save API" on each device. The old key that was in
 > git history no longer works. `set_links_json` creates a missing tab whose name ends in `LinksJson`
 > (cpl.jimrooney.com uses `CplLinksJson`).
+> Run `clasp push` only from a checkout that has `Secret.js`: without it, clasp deletes the key file on
+> Google's side and every save fails with an error until it is pushed again.
+> (Script Properties would avoid this, but clasp can't set them; `Secret.js` keeps the key change scriptable.)
 
 The site now saves the entire dashboard as one JSON blob in a single sheet cell.
 
