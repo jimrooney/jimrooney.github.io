@@ -1,5 +1,5 @@
 const SPREADSHEET_ID = "1ZQDN58WT5hdFVYiJA7yIJocm4vbc0Gw8ecJUj1pkYwg";
-const SHARED_TOKEN = "jr_icon_edit_2026_3f8cc9b17d5a4e7ea28c1d9f6ab340c2f71e5a9448b64d2c";
+// SHARED_TOKEN is defined in Secret.js, which clasp pushes but git ignores (never commit the key).
 
 function doOptions() {
   return ContentService.createTextOutput("")
@@ -26,7 +26,11 @@ function doPost(e) {
     const json = String(body.json || "");
 
     const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
-    const sheet = ss.getSheetByName(sheetName);
+    let sheet = ss.getSheetByName(sheetName);
+    // A page's JSON tab (e.g. CplLinksJson for cpl.jimrooney.com) is created by its first save.
+    if (!sheet && action === "set_links_json" && /^[A-Za-z]*LinksJson$/.test(sheetName)) {
+      sheet = ss.insertSheet(sheetName);
+    }
     if (!sheet) {
       return jsonResponse({ ok: false, error: "Sheet not found" });
     }

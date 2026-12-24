@@ -1,5 +1,13 @@
 # Edit Mode Setup (Apps Script Web App)
 
+> **The key (2026-12-24):** the shared key is no longer in `Code.js`. It lives in `apps-script/Secret.js`
+> (`const SHARED_TOKEN = "...";`), which `.gitignore` keeps out of this public repo and `clasp push` sends to
+> Apps Script. To change it: edit `Secret.js`, `clasp push -f`, then
+> `clasp deploy -i AKfycbyaytadrJf0B5DvSvt5JN3IttAt_0_SpBm8_hcdHLbuZZZeu44eU5ELUit7DapASMh7EQ` (keeps the
+> same address), and enter the new key with "Configure Save API" on each device. The old key that was in
+> git history no longer works. `set_links_json` creates a missing tab whose name ends in `LinksJson`
+> (cpl.jimrooney.com uses `CplLinksJson`).
+
 The site now saves the entire dashboard as one JSON blob in a single sheet cell.
 
 - Read path:
